@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact & Repair Quote | Shangrila Tech Solution Windhoek</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    📍 Visit us at <strong>Hilltop Village, Ombika Street, Windhoek (Shop 8, Ground Floor)</strong> | Open 7 Days a Week!
+  </div>
+
+  <nav>
+    <a href="index.html" class="logo">⚡ Shangrila <span>Tech Solution</span></a>
+    <button class="menu-toggle" id="menuToggle">☰</button>
+    <ul id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="products.html">Products</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+  </nav>
+
+  <header class="page-header">
+    <span class="hero-tag">🔧 Repairs &amp; Inquiries</span>
+    <h1>Get a Repair Quote or Visit Us</h1>
+    <p>Send your device details straight to our WhatsApp for a fast quote—or walk into Shop 8 today.</p>
+  </header>
+
+  <section class="container">
+    <div class="contact-layout">
+
+      <div class="form-card">
+        <h2>💬 Instant WhatsApp Quote</h2>
+        <p style="color: #475569; margin-bottom: 18px;">Fill in your device info and we’ll reply with pricing and repair time.</p>
+
+        <form onsubmit="sendWhatsAppQuote(event)">
+          <label for="device">Device Brand &amp; Model</label>
+          <input type="text" id="device" placeholder="e.g., iPhone 13, Samsung A54, HP Laptop" required>
+
+          <label for="issue">What Needs Fixing?</label>
+          <select id="issue" required>
+            <option value="Cracked / Broken Screen">📱 Cracked / Broken Screen</option>
+            <option value="Battery Replacement">🪫 Battery Draining Fast</option>
+            <option value="Charging Port Issue">🔌 Charging Port / Won't Charge</option>
+            <option value="Laptop Repair / Software">💻 Laptop Repair / Software Issue</option>
+            <option value="Water Damage">💧 Water / Liquid Damage</option>
+            <option value="Accessories / Gadget Inquiry">🎧 Accessories / Gadget Inquiry</option>
+          </select>
+
+          <label for="notes">Extra Details (Optional)</label>
+          <textarea id="notes" rows="3" placeholder="Tell us anything else about your device..."></textarea>
+
+          <button type="submit" class="btn btn-primary full-width">🚀 Send Quote via WhatsApp</button>
+        </form>
+      </div>
+
+      <div class="location-card">
+        <h2>📍 Find Our Shop in Windhoek</h2>
+        <p style="color: #475569; margin-bottom: 16px;">Walk-ins are always welcome—no appointment needed!</p>
+
+        <div class="info-list">
+          <p><strong>🏢 Address:</strong> Hilltop Village, Ombika Street, Windhoek, Shop Number 8 (Ground Floor)</p>
+          <p><strong>⏰ Mon–Fri:</strong> 9:00 AM – 7:00 PM</p>
+          <p><strong>⏰ Saturday:</strong> 9:00 AM – 5:00 PM</p>
+          <p><strong>⏰ Sunday:</strong> 9:00 AM – 3:00 PM</p>
+          <p><strong>📞 WhatsApp:</strong> +264 81 722 2106</p>
+          <p><strong>✉️ Email:</strong> shangrilatechsolution@gmail.com</p>
+        </div>
+
+        <a href="https://wa.me" target="_blank" class="btn btn-primary full-width" style="text-align: center;">
+          💬 Chat Directly on WhatsApp
+        </a>
+      </div>
+
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h4>⚡ Shangrila Tech Solution</h4>
+        <p>Bringing broken devices back to life and stocking the best tech gear at Hilltop Village.</p>
+      </div>
+      <div>
+        <h4>📍 Location &amp; Hours</h4>
+        <p>Hilltop Village, Ombika Street, Windhoek, Shop Number 8 Ground floor</p>
+        <p>Mon–Fri: 9:00 AM – 7:00 PM</p>
+        <p>Sat: 9:00 AM – 5:00 PM | Sun: 9:00 AM – 3:00 PM</p>
+      </div>
+      <div>
+        <h4>💬 Contact Us</h4>
+        <p>WhatsApp: <a href="https://wa.me">+264 81 722 2106</a></p>
+        <p>Email: shangrilatechsolution@gmail.com</p>
+      </div>
+    </div>
+    <div class="copyright">
+      © 2026 Shangrila Tech Solution. All rights reserved.
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

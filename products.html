@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products & Accessories | Shangrila Tech Solution Windhoek</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    📍 Visit us at <strong>Hilltop Village, Ombika Street, Windhoek (Shop 8, Ground Floor)</strong> | Open 7 Days a Week!
+  </div>
+
+  <nav>
+    <a href="index.html" class="logo">⚡ Shangrila <span>Tech Solution</span></a>
+    <button class="menu-toggle" id="menuToggle">☰</button>
+    <ul id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="products.html" class="active">Products</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+
+  <header class="page-header">
+    <span class="hero-tag">🎧 Accessories &amp; Gadgets</span>
+    <h1>Explore Our Tech Gear</h1>
+    <p>Select a category below to browse our latest phones, accessories, and gadgets.</p>
+  </header>
+
+  <!-- HIDDEN OWNER UPLOADER (ONLY OPENS WITH OWNER PIN) -->
+  <section class="container" id="adminPanel" style="display: none; padding-bottom: 0;">
+    <div class="form-card" style="max-width: 650px; margin: 0 auto; border: 2px solid #10b981;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>🔐 Owner Stock Manager</h2>
+        <button onclick="lockOwnerMode()" style="background:#fee2e2; color:#b91c1c; border:none; padding:6px 12px; border-radius:6px; font-weight:700; cursor:pointer;">Lock &amp; Close ✖</button>
+      </div>
+      <p style="color: #475569; margin-bottom: 14px;">Add new items with photos or remove sold-out stock below.</p>
+
+      <form onsubmit="addNewProduct(event)">
+        <label for="prodCategory">Category Tab *</label>
+        <select id="prodCategory" required>
+          <option value="screen-protectors">💎 Screen Protectors</option>
+          <option value="phone-cases">📱 Phone Cases</option>
+          <option value="chargers">🔌 Chargers &amp; Cables</option>
+          <option value="power-banks">🔋 Power Banks</option>
+          <option value="audio">🎧 Earbuds &amp; Speakers</option>
+          <option value="gadgets">⌚ Phones, Laptops &amp; Gadgets</option>
+        </select>
+
+        <label for="prodName">Product Name *</label>
+        <input type="text" id="prodName" placeholder="e.g., iPhone 15 Privacy Tempered Glass" required>
+
+        <label for="prodPrice">Price (N$) *</label>
+        <input type="text" id="prodPrice" placeholder="e.g., N$ 150" required>
+
+        <label for="prodDesc">Short Description *</label>
+        <textarea id="prodDesc" rows="2" placeholder="e.g., Full-screen anti-spy glass installed in-store." required></textarea>
+
+        <label for="prodImage">Product Photo (From Phone or Computer)</label>
+        <input type="file" id="prodImage" accept="image/*">
+
+        <button type="submit" class="btn btn-primary full-width">✅ Publish Product</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CATEGORY TABS -->
+  <section class="container">
+    <div class="category-pills">
+      <button class="pill active" id="tab-screen-protectors" onclick="openCategory('screen-protectors')">💎 Screen Protectors</button>
+      <button class="pill" id="tab-phone-cases" onclick="openCategory('phone-cases')">📱 Phone Cases</button>
+      <button class="pill" id="tab-chargers" onclick="openCategory('chargers')">🔌 Chargers &amp; Cables</button>
+      <button class="pill" id="tab-power-banks" onclick="openCategory('power-banks')">🔋 Power Banks</button>
+      <button class="pill" id="tab-audio" onclick="openCategory('audio')">🎧 Earbuds &amp; Speakers</button>
+      <button class="pill" id="tab-gadgets" onclick="openCategory('gadgets')">⌚ Phones, Laptops &amp; Gadgets</button>
+    </div>
+
+    <!-- ACTIVE CATEGORY VIEW -->
+    <div style="margin-top: 10px;">
+      <h2 class="section-title" id="active-category-title" style="text-align: left; border-bottom: 2px solid #10b981; padding-bottom: 10px; margin-bottom: 24px;">
+        💎 Screen Protectors
+      </h2>
+      <div class="grid" id="active-category-grid"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h4>⚡ Shangrila Tech Solution</h4>
+        <p>Fast phone &amp; laptop repairs, plus quality accessories and gadgets in Windhoek.</p>
+      </div>
+      <div>
+        <h4>📍 Location &amp; Hours</h4>
+        <p>Hilltop Village, Ombika Street, Windhoek, Shop Number 8 Ground floor</p>
+        <p>Mon–Fri: 9:00 AM – 7:00 PM</p>
+        <p>Sat: 9:00 AM – 5:00 PM | Sun: 9:00 AM – 3:00 PM</p>
+      </div>
+      <div>
+        <h4>💬 Contact Us</h4>
+        <p>WhatsApp: <a href="https://wa.me">+264 81 722 2106</a></p>
+        <p>Email: shangrilatechsolution@gmail.com</p>
+      </div>
+    </div>
+    <div class="copyright" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <span>© 2026 Shangrila Tech Solution. All rights reserved.</span>
+      <button onclick="unlockOwnerMode()" title="Owner Access" style="background: transparent; border: none; color: #334155; font-size: 0.78rem; cursor: pointer; padding: 2px 6px;">
+        ⚙️
+      </button>
+    </div>
+  </footer>
+   <!-- Firebase App & Firestore Compat SDKs -->
+   <script src="https://gstatic.com"></script>
+   <script src="https://gstatic.com"></script>
+   <script src="script.js"></script>
+ </body>
+ </html>
+ 
+
