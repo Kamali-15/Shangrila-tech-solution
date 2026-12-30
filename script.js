@@ -382,6 +382,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const startCat = urlParams.get("cat") || "screen-protectors";
   currentCategory = startCat;
   openCategory(currentCategory);
-  initFirebaseCloud();
+  if (document.getElementById("active-category-grid")) {
+    listenToCloudProducts();
+  }
 });
 
