@@ -8,25 +8,11 @@ const firebaseConfig = {
   appId: "1:916509808554:web:7a56d3868a7d8236f0fdd3"
 };
 
+// Initialize Firebase Cloud Database
 let db = null;
-
-function initFirebaseCloud() {
-  const base = "https://gstatic.com";
-  const s1 = document.createElement("script");
-  s1.src = "https://" + base + "firebase-app-compat.js";
-  s1.onload = () => {
-    const s2 = document.createElement("script");
-    s2.src = "https://" + base + "firebase-firestore-compat.js";
-    s2.onload = () => {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.firestore();
-      if (document.getElementById("active-category-grid")) {
-        listenToCloudProducts();
-      }
-    };
-    document.head.appendChild(s2);
-  };
-  document.head.appendChild(s1);
+if (typeof firebase !== "undefined") {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
 }
 
 
