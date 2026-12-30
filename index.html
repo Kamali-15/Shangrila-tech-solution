@@ -40,11 +40,70 @@
     <div class="hero-visual">
       <div class="floating-card">
         <div class="status-dot" id="shopStatus">● Open Now in Windhoek</div>
-        <h3>🛡️ Protect, Power & Repair Your Devices</h3>
+        <h3>🛡️ Protect, Power &amp; Repair Your Devices</h3>
         <p>Screens • Batteries • Chargers • Gadgets</p>
       </div>
     </div>
   </header>
+
+  <!-- LIVE SPECIAL BANNER (AUTO-HIDES WHEN TURNED OFF) -->
+  <section id="homeSpecialBanner" class="container" style="display: none; padding-bottom: 0;">
+    <div style="background: linear-gradient(135deg, #065f46, #047857); color: #ffffff; border-radius: 16px; padding: 24px; border: 2px solid #34d399; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.2); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;">
+      <div id="specialImageWrap" style="display: none; width: 130px; height: 130px; background: #ffffff; border-radius: 12px; padding: 6px; align-items: center; justify-content: center; flex-shrink: 0;">
+        <img id="specialImage" src="" alt="Special Offer" style="max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px;">
+      </div>
+      <div style="flex: 1; min-width: 240px;">
+        <span id="specialBadge" style="background: #fef08a; color: #854d0e; font-weight: 800; font-size: 0.78rem; padding: 4px 10px; border-radius: 50px; text-transform: uppercase; letter-spacing: 0.5px;">🔥 Limited Special</span>
+        <h2 id="specialTitle" style="margin: 10px 0 6px; font-size: 1.5rem; color: #ffffff;"></h2>
+        <p id="specialDesc" style="margin: 0 0 12px; color: #d1fae5; font-size: 0.98rem;"></p>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <span id="specialPrice" style="font-size: 1.35rem; font-weight: 900; color: #fef08a;"></span>
+          <span id="specialOldPrice" style="text-decoration: line-through; color: #a7f3d0; font-size: 0.95rem;"></span>
+        </div>
+      </div>
+      <div>
+        <a id="specialWaBtn" href="#" target="_blank" class="btn" style="background: #fef08a; color: #064e3b; font-weight: 800; padding: 12px 22px; border-radius: 50px; text-decoration: none; display: inline-block;">
+          💬 Claim Special on WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HIDDEN OWNER SPECIAL EDITOR (ONLY OPENS WITH OWNER PIN) -->
+  <section class="container" id="specialAdminPanel" style="display: none; padding-bottom: 0;">
+    <div class="form-card" style="max-width: 600px; margin: 0 auto; border: 2px solid #f59e0b;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2>🔥 Home Page Special Manager</h2>
+        <button type="button" onclick="lockSpecialEditor()" style="background:#fee2e2; color:#b91c1c; border:none; padding:6px 12px; border-radius:6px; font-weight:700; cursor:pointer;">Lock &amp; Close ✖</button>
+      </div>
+      <form onsubmit="saveHomeSpecial(event)" style="margin-top: 12px;">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:700; margin-bottom:12px; cursor:pointer;">
+          <input type="checkbox" id="specActive" checked style="width:18px; height:18px;">
+          Show this Special live on the Home Page
+        </label>
+
+        <label for="specBadge">Tag / Badge Text</label>
+        <input type="text" id="specBadge" placeholder="e.g., 🔥 Weekend Special" value="🔥 Limited Special">
+
+        <label for="specTitle">Special Title *</label>
+        <input type="text" id="specTitle" placeholder="e.g., iPhone Screen + Free Privacy Glass" required>
+
+        <label for="specPrice">Special Price (N$) *</label>
+        <input type="text" id="specPrice" placeholder="e.g., N$ 650" required>
+
+        <label for="specOldPrice">Normal / Old Price (Optional)</label>
+        <input type="text" id="specOldPrice" placeholder="e.g., Was N$ 850">
+
+        <label for="specDesc">Details *</label>
+        <textarea id="specDesc" rows="2" placeholder="e.g., Valid this week only at Hilltop Village Shop 8!" required></textarea>
+
+        <label for="specImage">Promo Photo (Optional - From Phone or Computer)</label>
+        <input type="file" id="specImage" accept="image/*">
+
+        <button type="submit" class="btn btn-primary full-width">💾 Update Home Special</button>
+      </form>
+    </div>
+  </section>
 
   <section class="container">
     <h2 class="section-title">What We Offer at Hilltop Village</h2>
@@ -85,15 +144,21 @@
       </div>
       <div>
         <h4>💬 Contact Us</h4>
-        <p>WhatsApp: <a href="https://wa.me">+264 81 722 2106</a></p>
+        <p>WhatsApp: <a href="https://wa.me/264817222106">+264 81 722 2106</a></p>
         <p>Email: shangrilatechsolution@gmail.com</p>
       </div>
     </div>
-    <div class="copyright">
-      © 2026 Shangrila Tech Solution. All rights reserved.
+    <div class="copyright" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <span>© 2026 Shangrila Tech Solution. All rights reserved.</span>
+      <button onclick="unlockSpecialEditor()" title="Owner Special Manager" style="background: transparent; border: none; color: #334155; font-size: 0.78rem; cursor: pointer; padding: 2px 6px;">
+        ⚙️
+      </button>
     </div>
   </footer>
 
+  <!-- Firebase App & Firestore Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

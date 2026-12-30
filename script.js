@@ -1,7 +1,7 @@
 // YOUR LIVE FIREBASE CLOUD CONFIGURATION:
 const firebaseConfig = {
   apiKey: "AIzaSyD8RxwR9STf23myvLgJpqtLYePbgS6Zg7E",
-  authDomain: "https://firebaseapp.com",
+  authDomain: "shangrila-tech.firebaseapp.com",
   projectId: "shangrila-tech",
   storageBucket: "shangrila-tech.firebasestorage.app",
   messagingSenderId: "916509808554",
@@ -15,12 +15,12 @@ if (typeof firebase !== "undefined") {
   db = firebase.firestore();
 }
 
-
 // SET YOUR SECRET OWNER PIN HERE:
 const OWNER_PIN = "1234";
 const SHOP_WHATSAPP = "264817222106";
 let isOwnerUnlocked = false;
 let editingProductId = null;
+let currentSpecialImage = "";
 
 // Mobile Navigation Toggle
 const menuToggle = document.getElementById("menuToggle");
@@ -66,6 +66,11 @@ function listenToCloudProducts() {
 
 // Secret Owner Unlock (via corner gear icon or Alt+A)
 function unlockOwnerMode() {
+  if (document.getElementById("specialAdminPanel") && !document.getElementById("adminPanel")) {
+    unlockSpecialEditor();
+    return;
+  }
+
   if (isOwnerUnlocked) {
     const panel = document.getElementById("adminPanel");
     if (panel) {
@@ -321,7 +326,8 @@ function renderOwnerManageList() {
 
   const listItems = products
     .map(
-      (item) => `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:8px; gap:8px;">
+      (item) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:8px; gap:8px;">
         <span style="font-size:0.88rem; font-weight:600; color:#0f172a;">${item.name} <small style="color:#64748b;">(${item.price})</small></span>
         <div style="display:flex; gap:6px;">
           <button type="button" onclick="startEditProduct('${item.id}')" style="background:#dbeafe; color:#1d4ed8; border:1px solid #93c5fd; padding:5px 9px; border-radius:6px; cursor:pointer; font-weight:700; font-size:0.78rem;">✏️ Edit</button>
@@ -331,8 +337,131 @@ function renderOwnerManageList() {
     )
     .join("");
 
-  managerBox.innerHTML = `<h3 style="font-size:1.05rem; margin-bottom:10px; color:#0f172a;">🛠️ Edit or Remove Cloud Products</h3>
+  managerBox.innerHTML = `
+    <h3 style="font-size:1.05rem; margin-bottom:10px; color:#0f172a;">🛠️ Edit or Remove Cloud Products</h3>
     <div style="max-height: 220px; overflow-y: auto;">${listItems}</div>`;
+}
+
+// ==========================================
+// HOME PAGE SPECIAL BANNER & OWNER MANAGER
+// ==========================================
+function listenToHomeSpecial() {
+  const banner = document.getElementById("homeSpecialBanner");
+  if (!db || !banner) return;
+
+  db.collection("settings").doc("homeSpecial").onSnapshot((doc) => {
+    if (!doc.exists) {
+      banner.style.display = "none";
+      return;
+    }
+
+    const data = doc.data();
+    currentSpecialImage = data.image || "";
+
+    // Pre-fill admin editor fields so owner can easily toggle or edit
+    if (document.getElementById("specTitle")) {
+      document.getElementById("specActive").checked = !!data.active;
+      document.getElementById("specBadge").value = data.badge || "🔥 Limited Special";
+      document.getElementById("specTitle").value = data.title || "";
+      document.getElementById("specPrice").value = data.price || "";
+      document.getElementById("specOldPrice").value = data.oldPrice || "";
+      document.getElementById("specDesc").value = data.desc || "";
+    }
+
+    if (!data.active) {
+      banner.style.display = "none";
+      return;
+    }
+
+    document.getElementById("specialBadge").textContent = data.badge || "🔥 Special Offer";
+    document.getElementById("specialTitle").textContent = data.title || "";
+    document.getElementById("specialDesc").textContent = data.desc || "";
+    document.getElementById("specialPrice").textContent = data.price || "";
+    document.getElementById("specialOldPrice").textContent = data.oldPrice || "";
+
+    const imgWrap = document.getElementById("specialImageWrap");
+    const imgEl = document.getElementById("specialImage");
+    if (data.image && imgWrap && imgEl) {
+      imgEl.src = data.image;
+      imgWrap.style.display = "flex";
+    } else if (imgWrap) {
+      imgWrap.style.display = "none";
+    }
+
+    const msg = encodeURIComponent(`Hi Shangrila Tech! I'd like to claim the special: ${data.title} (${data.price})`);
+    document.getElementById("specialWaBtn").href = `https://wa.me/${SHOP_WHATSAPP}?text=${msg}`;
+
+    banner.style.display = "block";
+  });
+}
+
+function unlockSpecialEditor() {
+  const panel = document.getElementById("specialAdminPanel");
+  if (!panel) return;
+
+  if (isOwnerUnlocked) {
+    panel.style.display = "block";
+    panel.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  const enteredPin = prompt("Enter Owner PIN:");
+  if (enteredPin === OWNER_PIN) {
+    isOwnerUnlocked = true;
+    panel.style.display = "block";
+    panel.scrollIntoView({ behavior: "smooth" });
+  } else if (enteredPin !== null) {
+    alert("Incorrect PIN.");
+  }
+}
+
+function lockSpecialEditor() {
+  isOwnerUnlocked = false;
+  const panel = document.getElementById("specialAdminPanel");
+  if (panel) panel.style.display = "none";
+}
+
+async function saveHomeSpecial(event) {
+  event.preventDefault();
+  if (!db) return;
+
+  const active = document.getElementById("specActive").checked;
+  const badge = document.getElementById("specBadge").value;
+  const title = document.getElementById("specTitle").value;
+  const price = document.getElementById("specPrice").value;
+  const oldPrice = document.getElementById("specOldPrice").value;
+  const desc = document.getElementById("specDesc").value;
+  const fileInput = document.getElementById("specImage");
+
+  const submitBtn = event.target.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  submitBtn.textContent = "⏳ Updating Special...";
+
+  try {
+    let imageData = currentSpecialImage;
+    if (fileInput && fileInput.files && fileInput.files[0]) {
+      imageData = await compressImage(fileInput.files[0]);
+    }
+
+    await db.collection("settings").doc("homeSpecial").set({
+      active,
+      badge,
+      title,
+      price,
+      oldPrice,
+      desc,
+      image: imageData,
+      updatedAt: Date.now()
+    });
+
+    if (fileInput) fileInput.value = "";
+    alert(active ? "✅ Special is now live on your Home Page!" : "✅ Special hidden from Home Page.");
+  } catch (err) {
+    alert("Error saving special: " + err.message);
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "💾 Update Home Special";
+  }
 }
 
 // Instant WhatsApp Quote Form (contact.html)
@@ -378,12 +507,15 @@ function updateShopStatus() {
 
 document.addEventListener("DOMContentLoaded", () => {
   updateShopStatus();
-  const urlParams = new URLSearchParams(window.location.search);
-  const startCat = urlParams.get("cat") || "screen-protectors";
-  currentCategory = startCat;
-  openCategory(currentCategory);
+
+  if (document.getElementById("homeSpecialBanner")) {
+    listenToHomeSpecial();
+  }
+
   if (document.getElementById("active-category-grid")) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const startCat = urlParams.get("cat") || "screen-protectors";
+    currentCategory = startCat;
     listenToCloudProducts();
   }
 });
-
