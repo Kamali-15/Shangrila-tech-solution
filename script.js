@@ -21,6 +21,16 @@ const SHOP_WHATSAPP = "264817222106";
 let isOwnerUnlocked = false;
 let editingProductId = null;
 let currentSpecialImage = "";
+let currentSpecialData = null;
+
+// Automatically ensure price starts with "N$ " when a number is typed
+function formatNamibianDollar(val) {
+  const cleaned = String(val || "").trim();
+  if (!cleaned) return "";
+  // Strip any existing N$, NAD, or $ prefix so we never double-prefix (e.g., "N$ N$ 150")
+  const withoutPrefix = cleaned.replace(/^(n\$|nad|\$)\s*/i, "").trim();
+  return withoutPrefix ? `N$ ${withoutPrefix}` : "";
+}
 
 // Mobile Navigation Toggle
 const menuToggle = document.getElementById("menuToggle");
@@ -44,6 +54,85 @@ const categoryTitles = {
 
 let products = [];
 let currentCategory = "screen-protectors";
+
+// ==========================================
+// TAP-TO-ZOOM PRODUCT & SPECIAL LIGHTBOX MODAL
+// ==========================================
+function ensureImageLightbox() {
+  if (document.getElementById("productLightboxModal")) return;
+
+  const modal = document.createElement("div");
+  modal.id = "productLightboxModal";
+  modal.style.cssText = "display:none; position:fixed; inset:0; z-index:9999; background:rgba(6, 17, 26, 0.88); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:20px; cursor:zoom-out;";
+  modal.innerHTML = `
+    <div onclick="event.stopPropagation()" style="position:relative; max-width:92vw; max-height:88vh; background:#ffffff; border-radius:18px; padding:16px; box-shadow:0 25px 60px rgba(0,0,0,0.65); border:2px solid #10b981; display:flex; flex-direction:column; align-items:center; cursor:default;">
+      <button type="button" onclick="closeImageLightbox()" aria-label="Close zoomed image" style="position:absolute; top:-14px; right:-14px; width:36px; height:36px; border-radius:50%; background:#0f172a; color:#ffffff; border:2px solid #34d399; font-size:1rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.4);">✖</button>
+      <img id="lightboxImg" src="" alt="Zoomed Product" style="max-width:85vw; max-height:68vh; object-fit:contain; border-radius:10px;">
+      <div style="width:100%; margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; border-top:1px solid #e2e8f0; padding-top:10px;">
+        <div>
+          <div id="lightboxTitle" style="font-weight:800; color:#0f172a; font-size:1.05rem;"></div>
+          <div id="lightboxPrice" style="font-weight:800; color:#059669; font-size:0.95rem;"></div>
+        </div>
+        <a id="lightboxWaBtn" href="#" target="_blank" class="btn btn-small" style="text-decoration:none;">💬 Order on WhatsApp</a>
+      </div>
+    </div>
+  `;
+
+  modal.addEventListener("click", closeImageLightbox);
+  document.body.appendChild(modal);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeImageLightbox();
+  });
+}
+
+function showLightboxContent(imageSrc, title, price, waText, buttonLabel) {
+  if (!imageSrc) return;
+  ensureImageLightbox();
+
+  const modal = document.getElementById("productLightboxModal");
+  document.getElementById("lightboxImg").src = imageSrc;
+  document.getElementById("lightboxTitle").textContent = title || "";
+  document.getElementById("lightboxPrice").textContent = price || "";
+
+  const waBtn = document.getElementById("lightboxWaBtn");
+  waBtn.textContent = buttonLabel || "💬 Order on WhatsApp";
+  waBtn.href = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(waText)}`;
+
+  modal.style.display = "flex";
+}
+
+function openImageLightbox(productId) {
+  const item = products.find((p) => p.id === productId);
+  if (!item || !item.image) return;
+
+  const displayPrice = formatNamibianDollar(item.price);
+  showLightboxContent(
+    item.image,
+    item.name,
+    displayPrice,
+    `Hi Shangrila Tech! I'm interested in: ${item.name} (${displayPrice})`,
+    "💬 Order on WhatsApp"
+  );
+}
+
+function openSpecialLightbox() {
+  if (!currentSpecialData || !currentSpecialData.image) return;
+
+  const displayPrice = formatNamibianDollar(currentSpecialData.price);
+  showLightboxContent(
+    currentSpecialData.image,
+    currentSpecialData.title,
+    displayPrice,
+    `Hi Shangrila Tech! I'd like to claim the special: ${currentSpecialData.title} (${displayPrice})`,
+    "💬 Claim Special on WhatsApp"
+  );
+}
+
+function closeImageLightbox() {
+  const modal = document.getElementById("productLightboxModal");
+  if (modal) modal.style.display = "none";
+}
 
 // Load products live from Firebase Cloud for ALL visitors
 function listenToCloudProducts() {
@@ -136,14 +225,16 @@ function openCategory(category) {
   categoryItems.forEach((item) => {
     const card = document.createElement("div");
     card.className = "card";
+    const displayPrice = formatNamibianDollar(item.price);
 
     const imageHTML = item.image
-      ? `<div style="width:100%; height:145px; background:#f8fafc; border-radius:8px; margin-bottom:10px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:6px; border:1px solid #e2e8f0;">
+      ? `<div onclick="openImageLightbox('${item.id}')" title="Tap to zoom" style="position:relative; width:100%; height:155px; background:#f8fafc; border-radius:8px; margin-bottom:10px; display:flex; align-items:center; justify-content:center; overflow:hidden; padding:6px; border:1px solid #e2e8f0; cursor:zoom-in;">
            <img src="${item.image}" alt="${item.name}" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:4px;">
+           <span style="position:absolute; bottom:6px; right:6px; background:rgba(15,23,42,0.72); color:#ffffff; font-size:0.7rem; font-weight:700; padding:2px 7px; border-radius:20px; pointer-events:none;">🔍 Tap</span>
          </div>`
       : `<div class="card-icon" style="font-size:1.6rem; margin-bottom:8px;">📦</div>`;
 
-    const waMessage = encodeURIComponent(`Hi Shangrila Tech! I'm interested in: ${item.name} (${item.price})`);
+    const waMessage = encodeURIComponent(`Hi Shangrila Tech! I'm interested in: ${item.name} (${displayPrice})`);
 
     const ownerActionsHTML = isOwnerUnlocked
       ? `<button onclick="startEditProduct('${item.id}')" style="background:#dbeafe; color:#1d4ed8; border:1px solid #93c5fd; padding:7px 12px; border-radius:50px; cursor:pointer; font-weight:700; font-size:0.8rem;">✏️ Edit</button>
@@ -154,7 +245,7 @@ function openCategory(category) {
       ${imageHTML}
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
         <h3 style="margin:0;">${item.name}</h3>
-        <span style="background:#d1fae5; color:#065f46; font-weight:800; padding:3px 9px; border-radius:20px; font-size:0.8rem; white-space:nowrap;">${item.price}</span>
+        <span style="background:#d1fae5; color:#065f46; font-weight:800; padding:3px 9px; border-radius:20px; font-size:0.8rem; white-space:nowrap;">${displayPrice}</span>
       </div>
       <p>${item.desc}</p>
       <div style="display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap;">
@@ -175,7 +266,7 @@ function compressImage(file) {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement("canvas");
-        const maxSide = 600;
+        const maxSide = 900;
         let width = img.width;
         let height = img.height;
 
@@ -191,7 +282,7 @@ function compressImage(file) {
         canvas.height = height;
         const ctx = canvas.getContext("2d");
         ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", 0.75));
+        resolve(canvas.toDataURL("image/jpeg", 0.82));
       };
       img.src = e.target.result;
     };
@@ -214,7 +305,7 @@ function startEditProduct(id) {
 
   document.getElementById("prodCategory").value = item.category;
   document.getElementById("prodName").value = item.name;
-  document.getElementById("prodPrice").value = item.price;
+  document.getElementById("prodPrice").value = formatNamibianDollar(item.price);
   document.getElementById("prodDesc").value = item.desc;
   document.getElementById("prodImage").value = "";
 
@@ -250,7 +341,7 @@ async function addNewProduct(event) {
 
   const category = document.getElementById("prodCategory").value;
   const name = document.getElementById("prodName").value;
-  const price = document.getElementById("prodPrice").value;
+  const price = formatNamibianDollar(document.getElementById("prodPrice").value);
   const desc = document.getElementById("prodDesc").value;
   const fileInput = document.getElementById("prodImage");
 
@@ -328,7 +419,7 @@ function renderOwnerManageList() {
     .map(
       (item) => `
       <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:8px; gap:8px;">
-        <span style="font-size:0.88rem; font-weight:600; color:#0f172a;">${item.name} <small style="color:#64748b;">(${item.price})</small></span>
+        <span style="font-size:0.88rem; font-weight:600; color:#0f172a;">${item.name} <small style="color:#64748b;">(${formatNamibianDollar(item.price)})</small></span>
         <div style="display:flex; gap:6px;">
           <button type="button" onclick="startEditProduct('${item.id}')" style="background:#dbeafe; color:#1d4ed8; border:1px solid #93c5fd; padding:5px 9px; border-radius:6px; cursor:pointer; font-weight:700; font-size:0.78rem;">✏️ Edit</button>
           <button type="button" onclick="deleteProduct('${item.id}')" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; padding:5px 9px; border-radius:6px; cursor:pointer; font-weight:700; font-size:0.78rem;">🗑️ Remove</button>
@@ -352,19 +443,25 @@ function listenToHomeSpecial() {
   db.collection("settings").doc("homeSpecial").onSnapshot((doc) => {
     if (!doc.exists) {
       banner.style.display = "none";
+      currentSpecialImage = "";
+      currentSpecialData = null;
+      const form = document.querySelector("#specialAdminPanel form");
+      if (form) form.reset();
       return;
     }
 
     const data = doc.data();
+    currentSpecialData = data;
     currentSpecialImage = data.image || "";
+    const formattedPrice = formatNamibianDollar(data.price);
+    const formattedOldPrice = formatNamibianDollar(data.oldPrice);
 
-    // Pre-fill admin editor fields so owner can easily toggle or edit
     if (document.getElementById("specTitle")) {
       document.getElementById("specActive").checked = !!data.active;
       document.getElementById("specBadge").value = data.badge || "🔥 Limited Special";
       document.getElementById("specTitle").value = data.title || "";
-      document.getElementById("specPrice").value = data.price || "";
-      document.getElementById("specOldPrice").value = data.oldPrice || "";
+      document.getElementById("specPrice").value = formattedPrice;
+      document.getElementById("specOldPrice").value = formattedOldPrice;
       document.getElementById("specDesc").value = data.desc || "";
     }
 
@@ -376,19 +473,31 @@ function listenToHomeSpecial() {
     document.getElementById("specialBadge").textContent = data.badge || "🔥 Special Offer";
     document.getElementById("specialTitle").textContent = data.title || "";
     document.getElementById("specialDesc").textContent = data.desc || "";
-    document.getElementById("specialPrice").textContent = data.price || "";
-    document.getElementById("specialOldPrice").textContent = data.oldPrice || "";
+    document.getElementById("specialPrice").textContent = formattedPrice;
+    document.getElementById("specialOldPrice").textContent = formattedOldPrice;
 
     const imgWrap = document.getElementById("specialImageWrap");
     const imgEl = document.getElementById("specialImage");
     if (data.image && imgWrap && imgEl) {
       imgEl.src = data.image;
       imgWrap.style.display = "flex";
+      imgWrap.style.cursor = "zoom-in";
+      imgWrap.title = "Tap to zoom";
+      imgWrap.onclick = openSpecialLightbox;
+
+      let zoomPill = document.getElementById("specialZoomPill");
+      if (!zoomPill) {
+        zoomPill = document.createElement("span");
+        zoomPill.id = "specialZoomPill";
+        zoomPill.textContent = "🔍 Tap";
+        zoomPill.style.cssText = "position:absolute; bottom:5px; right:5px; background:rgba(15,23,42,0.78); color:#ffffff; font-size:0.68rem; font-weight:700; padding:2px 6px; border-radius:20px; pointer-events:none;";
+        imgWrap.appendChild(zoomPill);
+      }
     } else if (imgWrap) {
       imgWrap.style.display = "none";
     }
 
-    const msg = encodeURIComponent(`Hi Shangrila Tech! I'd like to claim the special: ${data.title} (${data.price})`);
+    const msg = encodeURIComponent(`Hi Shangrila Tech! I'd like to claim the special: ${data.title} (${formattedPrice})`);
     document.getElementById("specialWaBtn").href = `https://wa.me/${SHOP_WHATSAPP}?text=${msg}`;
 
     banner.style.display = "block";
@@ -428,8 +537,8 @@ async function saveHomeSpecial(event) {
   const active = document.getElementById("specActive").checked;
   const badge = document.getElementById("specBadge").value;
   const title = document.getElementById("specTitle").value;
-  const price = document.getElementById("specPrice").value;
-  const oldPrice = document.getElementById("specOldPrice").value;
+  const price = formatNamibianDollar(document.getElementById("specPrice").value);
+  const oldPrice = formatNamibianDollar(document.getElementById("specOldPrice").value);
   const desc = document.getElementById("specDesc").value;
   const fileInput = document.getElementById("specImage");
 
@@ -460,8 +569,46 @@ async function saveHomeSpecial(event) {
     alert("Error saving special: " + err.message);
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = "💾 Update Home Special";
+    submitBtn.textContent = "💾 Publish / Update Special";
   }
+}
+
+async function removeHomeSpecial() {
+  if (!db) return;
+  if (!confirm("Remove the current special from your Home Page for all visitors?")) return;
+
+  try {
+    await db.collection("settings").doc("homeSpecial").delete();
+    currentSpecialImage = "";
+    currentSpecialData = null;
+    const form = document.querySelector("#specialAdminPanel form");
+    if (form) form.reset();
+    alert("🗑️ Special removed from Home Page!");
+  } catch (err) {
+    alert("Error removing special: " + err.message);
+  }
+}
+
+// Auto-attach "N$ " prefix live as you type in any price input box
+function bindAutoNamibianDollarInputs() {
+  const priceFieldIds = ["prodPrice", "specPrice", "specOldPrice"];
+  priceFieldIds.forEach((id) => {
+    const input = document.getElementById(id);
+    if (!input) return;
+
+    input.addEventListener("input", () => {
+      const val = input.value;
+      if (!val.trim()) return;
+      // If user starts typing digits directly (e.g., "150"), automatically prepend "N$ "
+      if (!/^n\$/i.test(val.trim())) {
+        input.value = formatNamibianDollar(val);
+      }
+    });
+
+    input.addEventListener("blur", () => {
+      input.value = formatNamibianDollar(input.value);
+    });
+  });
 }
 
 // Instant WhatsApp Quote Form (contact.html)
@@ -507,6 +654,7 @@ function updateShopStatus() {
 
 document.addEventListener("DOMContentLoaded", () => {
   updateShopStatus();
+  bindAutoNamibianDollarInputs();
 
   if (document.getElementById("homeSpecialBanner")) {
     listenToHomeSpecial();
